@@ -53,7 +53,7 @@ defmodule PdfMd.OllamaClient do
     Convert the following PDF page content into markdown without summarizing.
 
     Constraints:
-    - Keep every `Page <n>` marker and every `[p<n>-b<m>]` evidence marker intact.
+    - Keep every `Page <n>` marker intact.
     - Do not add facts.
     - Do not move content across pages.
     - Keep Japanese text unchanged except for markdown formatting.
@@ -72,7 +72,7 @@ defmodule PdfMd.OllamaClient do
 
     cond do
       trimmed == "" -> fallback_content
-      not String.contains?(trimmed, "[p") -> fallback_content
+      not String.contains?(trimmed, "Page") and fallback_content == "" -> fallback_content
       true -> trimmed
     end
   end

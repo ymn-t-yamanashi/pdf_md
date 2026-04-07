@@ -74,7 +74,8 @@ defmodule PdfMd.Document do
           figure_lines =
             figure_texts
             |> Enum.map_join("\n", fn %Block{text: text, evidence_id: evidence_id} ->
-              "- [#{evidence_id}] " <> String.replace(text, "\n", " ")
+              _ = evidence_id
+              "- " <> String.replace(text, "\n", " ")
             end)
 
           "### Figure Text\n\n" <> figure_lines
@@ -101,19 +102,23 @@ defmodule PdfMd.Document do
   end
 
   defp block_to_markdown(%Block{type: :heading, text: text, evidence_id: evidence_id}) do
-    "### [#{evidence_id}] " <> text
+    _ = evidence_id
+    "### " <> text
   end
 
   defp block_to_markdown(%Block{type: :list_item, text: text, evidence_id: evidence_id}) do
-    "- [#{evidence_id}] " <> text
+    _ = evidence_id
+    "- " <> text
   end
 
   defp block_to_markdown(%Block{type: :table, text: text, evidence_id: evidence_id}) do
-    "[#{evidence_id}]\n" <> text
+    _ = evidence_id
+    text
   end
 
   defp block_to_markdown(%Block{text: text, evidence_id: evidence_id}) do
-    "[#{evidence_id}] " <> text
+    _ = evidence_id
+    text
   end
 
   defp build_page(page_text, page_number, figure_texts) do
@@ -203,7 +208,7 @@ defmodule PdfMd.Document do
 
     multi_column_lines =
       Enum.count(lines, fn line ->
-        String.match?(line, ~r/\S\s{6,}\S/u)
+        String.match?(line, ~r/\S\s{3,}\S/u)
       end)
 
     if multi_column_lines >= max(2, div(length(lines), 8)) do
@@ -233,17 +238,19 @@ defmodule PdfMd.Document do
       end)
 
     [Enum.reverse(left), Enum.reverse(right)]
-    |> Enum.flat_map(fn lines ->
+    |> Enum.map(fn lines ->
       lines
       |> Enum.reject(&is_nil/1)
       |> Enum.map(&String.trim_trailing/1)
       |> Enum.drop_while(&(&1 == ""))
     end)
-    |> Enum.join("\n")
+    |> Enum.reject(&(&1 == []))
+    |> Enum.map(&Enum.join(&1, "\n"))
+    |> Enum.join("\n\n")
   end
 
   defp split_columns(line) do
-    case Regex.split(~r/\s{6,}/u, line, parts: 2) do
+    case Regex.split(~r/\s{3,}/u, line, parts: 2) do
       [single] ->
         trimmed = String.trim_trailing(single)
         if trimmed == "", do: {nil, nil}, else: {trimmed, nil}

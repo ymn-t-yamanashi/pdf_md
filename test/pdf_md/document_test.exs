@@ -31,9 +31,9 @@ defmodule PdfMd.DocumentTest do
     assert markdown =~ "source_file: sample.pdf"
     assert markdown =~ "## Page 1"
     assert markdown =~ "<!-- layout: single-column -->"
-    assert markdown =~ "[p1-b01] 本文です"
+    assert markdown =~ "本文です"
     assert markdown =~ "### Figure Text"
-    assert markdown =~ "[p1-b02]"
+    refute markdown =~ "[p1-b01]"
   end
 
   test "multi-column text is reordered left before right" do
@@ -61,5 +61,18 @@ defmodule PdfMd.DocumentTest do
     assert Enum.at(built.blocks, 0).text =~ "left a"
     assert Enum.at(built.blocks, 0).text =~ "left only"
     assert List.last(built.blocks).text =~ "right a"
+  end
+
+  test "short column gaps in cjk text are treated as multi-column" do
+    page_text = """
+    １箇所目のサンプル   ２箇所目のサンプル
+      データです       データです
+    """
+
+    {:ok, built} = Document.build_page_for_test(page_text, 1, [])
+
+    assert built.layout == "multi-column"
+    assert Enum.at(built.blocks, 0).text == "１箇所目のサンプル\nデータです"
+    assert Enum.at(built.blocks, 1).text == "２箇所目のサンプル\nデータです"
   end
 end
