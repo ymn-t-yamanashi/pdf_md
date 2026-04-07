@@ -213,7 +213,7 @@ defmodule PdfMd.Document do
   defp build_block_rows(blocks) do
     blocks
     |> Enum.reduce([], fn block, rows ->
-      case Enum.find_index(rows, fn row -> abs(block.y_min - row_y(row)) <= 18.0 end) do
+      case Enum.find_index(rows, fn row -> row_matches_layout?(row, block) end) do
         nil ->
           [[block] | rows]
 
@@ -273,6 +273,15 @@ defmodule PdfMd.Document do
     row
     |> Enum.map(& &1.y_min)
     |> Enum.min()
+  end
+
+  defp row_matches_layout?(row, block) do
+    row_min = Enum.min(Enum.map(row, & &1.y_min))
+    row_max = Enum.max(Enum.map(row, &Map.get(&1, :y_max, &1.y_min)))
+    block_max = Map.get(block, :y_max, block.y_min)
+    overlap = min(row_max, block_max) - max(row_min, block.y_min)
+
+    overlap >= -6.0 or abs(block.y_min - row_min) <= 18.0
   end
 
   defp layout_block_to_source(%{lines: lines} = block) do
@@ -433,6 +442,7 @@ defmodule PdfMd.Document do
       is_nil(left_char) or is_nil(right_char) -> ""
       cjk_boundary?(left_char, right_char) -> ""
       word_boundary?(left_char, right_char) -> " "
+      punctuation_boundary?(left_char, right_char) -> " "
       true -> ""
     end
   end
@@ -444,6 +454,10 @@ defmodule PdfMd.Document do
 
   defp word_boundary?(left, right) do
     String.match?(left, ~r/[A-Za-z0-9]/u) and String.match?(right, ~r/[A-Za-z0-9]/u)
+  end
+
+  defp punctuation_boundary?(left, right) do
+    String.match?(left, ~r/[.!?:;]/u) and String.match?(right, ~r/[A-Z0-9]/u)
   end
 
   defp infer_layout(page_text) do

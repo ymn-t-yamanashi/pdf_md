@@ -77,7 +77,7 @@ defmodule PdfMd.Pdf do
 
   defp find_row_index(rows, block) do
     Enum.find_index(rows, fn row ->
-      abs(block.y_min - row_y(row)) <= 18.0
+      row_matches?(row, block)
     end)
   end
 
@@ -85,6 +85,14 @@ defmodule PdfMd.Pdf do
     row
     |> Enum.map(& &1.y_min)
     |> Enum.min()
+  end
+
+  defp row_matches?(row, block) do
+    row_min = Enum.min(Enum.map(row, & &1.y_min))
+    row_max = Enum.max(Enum.map(row, & &1.y_max))
+    overlap = min(row_max, block.y_max) - max(row_min, block.y_min)
+
+    overlap >= -6.0 or abs(block.y_min - row_min) <= 18.0
   end
 
   defp parse_attr(attrs, name) do

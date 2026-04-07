@@ -1,6 +1,6 @@
 ---
 source_file: pattern_14_editorial_columns.pdf
-processed_at: 2026-04-07T21:50:20Z
+processed_at: 2026-04-07T22:05:16Z
 page_count: 1
 ---
 
