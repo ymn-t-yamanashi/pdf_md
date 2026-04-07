@@ -26,7 +26,7 @@ mix install_pdf_md /path/to/bin
 
 ```bash
 ./pdf_md
-./pdf_md sample.pdf
+./pdf_md fixtures/sample.pdf
 ```
 
 引数なしならカレントディレクトリの `.pdf` を 1 ファイルずつ変換します。出力ファイル名は入力ファイル名の拡張子を `.md` に置き換えたものです。
